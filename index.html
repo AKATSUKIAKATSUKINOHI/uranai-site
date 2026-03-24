@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星卦占い — 星座 × 易学 | 暁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0c0c0e;
+      --paper: #141016;
+      --gold: #c9a962;
+      --gold-dim: #8a7344;
+      --gold-glow: rgba(201, 169, 98, 0.35);
+      --crimson: #6b1520;
+      --crimson-light: #9a2333;
+      --text: #ede6dc;
+      --text-muted: #9a9188;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+      background: var(--ink);
+      color: var(--text);
+      line-height: 1.8;
+      letter-spacing: 0.04em;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(107, 21, 32, 0.45), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(201, 169, 98, 0.08), transparent 50%),
+        radial-gradient(ellipse 50% 30% at 0% 80%, rgba(107, 21, 32, 0.2), transparent 45%),
+        linear-gradient(180deg, #0a090c 0%, var(--paper) 40%, #080608 100%);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3.5rem;
+    }
+
+    header { text-align: center; margin-bottom: 2rem; }
+
+    .seal {
+      display: inline-block;
+      width: 56px;
+      height: 56px;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-size: 1.65rem;
+      line-height: 52px;
+      text-align: center;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 24px var(--gold-glow), inset 0 0 20px rgba(201, 169, 98, 0.12);
+      border-radius: 4px;
+      transform: rotate(3deg);
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0 0 0.35rem;
+      color: var(--gold);
+      text-shadow: 0 0 40px var(--gold-glow);
+    }
+
+    .tagline {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .tagline .name-gold { color: var(--gold-dim); }
+
+    .card {
+      background: linear-gradient(145deg, rgba(20, 16, 22, 0.95), rgba(12, 10, 14, 0.98));
+      border: 1px solid rgba(201, 169, 98, 0.25);
+      border-radius: 2px;
+      padding: 1.5rem 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .card h2 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--gold-dim);
+      margin: 0 0 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 0.45rem;
+      color: var(--text-muted);
+    }
+
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(154, 35, 51, 0.4);
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23c9a962' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2rem;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-glow);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.75) sepia(0.3) saturate(2) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    .field-gap { margin-top: 1rem; }
+
+    .btn-wrap { margin-top: 1.25rem; }
+
+    button {
+      width: 100%;
+      padding: 0.95rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      background: linear-gradient(180deg, #e4c87a 0%, var(--gold) 45%, #a88b42 100%);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(201, 169, 98, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(201, 169, 98, 0.35);
+    }
+
+    button:active { transform: translateY(0); }
+
+    .result { display: none; }
+    .result.visible {
+      display: block;
+      animation: fadeUp 0.65s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sign-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.78rem;
+      color: var(--gold);
+      border: 1px solid rgba(201, 169, 98, 0.45);
+      margin-bottom: 0.65rem;
+    }
+
+    .sit-badge {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border: 1px solid rgba(201, 169, 98, 0.2);
+    }
+
+    .fortune-body { font-size: 0.96rem; color: var(--text); }
+    .fortune-body p { margin: 0 0 0.9rem; }
+    .fortune-body p:last-child { margin-bottom: 0; }
+
+    .from-akatsuki {
+      font-size: 0.82rem;
+      color: var(--gold-dim);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(201, 169, 98, 0.12);
+    }
+
+    .subhead {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--crimson-light);
+      margin: 1rem 0 0.5rem;
+    }
+
+    .love-action {
+      margin-top: 0.85rem;
+      padding: 0.85rem 0.95rem;
+      background: rgba(107, 21, 32, 0.18);
+      border-left: 3px solid var(--gold-dim);
+      font-size: 0.95rem;
+      line-height: 1.85;
+    }
+
+    .love-action strong { color: var(--gold); font-weight: 600; }
+
+    .luck-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.88rem;
+    }
+
+    .luck-label {
+      min-width: 4.5em;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .luck-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(107, 21, 32, 0.5);
+    }
+
+    .luck-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--crimson-light), var(--gold));
+      border-radius: 3px;
+      transition: width 0.85s ease-out;
+    }
+
+    .yijing { border-left: 3px solid var(--crimson-light); padding-left: 1rem; margin-top: 0.45rem; }
+    .yijing-name { font-size: 0.78rem; color: var(--gold-dim); margin-bottom: 0.35rem; }
+    .yijing-text { font-size: 1.02rem; line-height: 1.85; margin: 0; }
+
+    .reframe-box {
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      background: rgba(201, 169, 98, 0.06);
+      border-radius: 2px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.85;
+    }
+
+    .reframe-box .reframe-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 0.45rem;
+    }
+
+    .affirmation-block {
+      margin-top: 0.25rem;
+      padding: 1.1rem 1rem;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(107, 21, 32, 0.25), rgba(12, 10, 14, 0.5));
+      border: 1px solid rgba(201, 169, 98, 0.2);
+      border-radius: 2px;
+    }
+
+    .affirmation-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-dim);
+      margin-bottom: 0.55rem;
+    }
+
+    .affirmation-text {
+      font-size: 1.05rem;
+      color: var(--text);
+      line-height: 1.9;
+      margin: 0;
+    }
+
+    .psych-note {
+      display: block;
+      margin-top: 0.85rem;
+      font-size: 0.68rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .closing-warm {
+      margin-top: 0.9rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.85;
+    }
+
+    .sig {
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--gold-dim);
+      margin: 0.85rem 0 0;
+      letter-spacing: 0.06em;
+    }
+
+    .date-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="seal" aria-hidden="true">暁</div>
+      <h1>星卦占い</h1>
+      <p class="tagline">占い師・<span class="name-gold">暁（あかつき）</span>が、星座と易学でそっと寄り添います</p>
+    </header>
+
+    <section class="card" aria-labelledby="input-heading">
+      <h2 id="input-heading">お手紙の宛名</h2>
+      <label for="birth">生年月日</label>
+      <input type="date" id="birth" name="birth" max="" min="1900-01-01">
+
+      <div class="field-gap">
+        <label for="loveSituation">いまの恋のかたち（ひとつ選んでください）</label>
+        <select id="loveSituation" name="loveSituation">
+          <option value="general">特に決まっていない／総合的に聞きたい</option>
+          <option value="crush">片思い中</option>
+          <option value="reunion">復縁を望んでいる</option>
+          <option value="newlove">新しい出会いを期待している</option>
+          <option value="stale">マンネリを打破したい</option>
+          <option value="drift">距離や関係の見直しを感じている</option>
+        </select>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="button" id="btn">今日の運勢を占う</button>
+      </div>
+    </section>
+
+    <section class="card result" id="resultOverall" aria-live="polite">
+      <h2>星座の総合の星あかり</h2>
+      <div class="from-akatsuki" id="overallIntro"></div>
+      <div class="sign-badge" id="signLabel"></div>
+      <div class="fortune-body" id="fortuneText"></div>
+      <div id="luckBars" style="margin-top:1rem;"></div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="resultLove">
+      <h2>恋と縁の星あかり</h2>
+      <div class="from-akatsuki" id="loveIntro"></div>
+      <div>
+        <span class="sign-badge" id="loveSignBadge"></span>
+        <span class="sit-badge" id="sitBadge"></span>
+      </div>
+      <p class="subhead">星座から見た恋</p>
+      <div class="fortune-body" id="loveZodiacText"></div>
+      <p class="subhead">易学から見た恋</p>
+      <div class="yijing" style="margin-top:0;">
+        <div class="yijing-name" id="loveHexName"></div>
+        <p class="yijing-text" id="loveHexText"></p>
+      </div>
+      <div class="love-action" id="loveActionBlock"></div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="yijingBlock">
+      <h2>卦が示す今日の消息</h2>
+      <div class="from-akatsuki" id="hexIntro"></div>
+      <div class="yijing">
+        <div class="yijing-name" id="hexName"></div>
+        <p class="yijing-text" id="hexText"></p>
+      </div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="reframeBlock">
+      <h2>心をほどくひとこと</h2>
+      <div class="reframe-box">
+        <div class="reframe-title">不安を、やわらかい言葉に</div>
+        <p id="reframeText" style="margin:0; color: var(--text);"></p>
+      </div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="affirmBlock">
+      <h2>今日のアファメーション</h2>
+      <div class="affirmation-block">
+        <div class="affirmation-label">声に出しても、心のなかで唱えても</div>
+        <p class="affirmation-text" id="affirmationText"></p>
+        <span class="psych-note" id="psychNote"></span>
+        <p class="closing-warm" id="closingWarm"></p>
+      </div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <p class="date-note" id="todayNote"></p>
+
+    <footer>
+      娯楽・自己省察用の占いです。医療・投資の判断には使わないでください。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      function mulberry32(seed) {
+        return function () {
+          var t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hashString(s) {
+        var h = 2166136261;
+        for (var i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function getSunSign(month, day) {
+        var d = month * 100 + day;
+        if (d >= 321 && d <= 419) return { key: "aries", ja: "牡羊座" };
+        if (d >= 420 && d <= 520) return { key: "taurus", ja: "牡牛座" };
+        if (d >= 521 && d <= 620) return { key: "gemini", ja: "双子座" };
+        if (d >= 621 && d <= 722) return { key: "cancer", ja: "蟹座" };
+        if (d >= 723 && d <= 822) return { key: "leo", ja: "獅子座" };
+        if (d >= 823 && d <= 922) return { key: "virgo", ja: "乙女座" };
+        if (d >= 923 && d <= 1022) return { key: "libra", ja: "天秤座" };
+        if (d >= 1023 && d <= 1121) return { key: "scorpio", ja: "蠍座" };
+        if (d >= 1122 && d <= 1221) return { key: "sagittarius", ja: "射手座" };
+        if (d >= 1222 || d <= 119) return { key: "capricorn", ja: "山羊座" };
+        if (d >= 120 && d <= 218) return { key: "aquarius", ja: "水瓶座" };
+        return { key: "pisces", ja: "魚座" };
+      }
+
+      var SIT_LABEL = {
+        general: "総合",
+        crush: "片思い",
+        reunion: "復縁を望む",
+        newlove: "新しい出会い",
+        stale: "マンネリ打破",
+        drift: "距離・見直し",
+      };
+
+      /** 状況別：恋のメッセージ（暁口調・詩的） */
+      var LOVE_SIT = {
+        general: [
+          "縁は風のように、見えないところで向きを変えますね。焦らず、いまの胸の温度を大切にされて。",
+          "恋は小さな合図の重なりです。今日は、誰かの言葉の端々に、やさしさが隠れているでしょう。",
+          "与えるほどに返ってくるとは限りませんが、与えた自分の誠実さは、あなたを静かに照らし続けますね。",
+          "心の扉は、鍵よりも呼吸のほうが似合います。浅く息を吐いてから、ひとことだけ本音を置いてみて。",
+        ],
+        crush: [
+          "片思いは、ひとりで咲かせている花のようなもの。誰にも見えなくても、香りは確かに立ち上っていますね。",
+          "想いは急がずとも、小さな勇気のほうが遠くまで届きやすい日でしょう。今日は「伝える」より「そばにいる」が吉かもしれません。",
+          "あなたのまなざしに宿る温度は、相手の無意識に触れているかもしれません。無理に形にせず、誠を灯し続けて。",
+          "未開の地を歩くような日。一歩ごとに地図は描けなくても、足跡は残りますね。",
+        ],
+        reunion: [
+          "復縁は「戻る」だけではなく、「いまの二人で生まれ直す」ことでもありますね。過去を責めず、いまの正直さをひとつだけ持って。",
+          "氷が解けるように時間はかかっても、一滴ずつ確かに動いています。焦りは袖に置いて、言葉は短く、あたたかく。",
+          "縁が再び交わるとき、前と同じ形である必要はありません。新しい扉として、そっと手をかけてみて。",
+          "願いは深いほど声を潜めます。今日は、相手のペースを侵さない距離が、実は一番近い道になるでしょう。",
+        ],
+        newlove: [
+          "新しい出会いは、予告なく窓を開ける風のようなもの。準備は心の清らかさだけで十分ですね。",
+          "いまのあなたの輪郭が、誰かの目に柔らかく映る日でしょう。笑顔の角度を、ほんの少しだけ上向きに。",
+          "未知は少し怖くて当然です。それでも一歩踏み出したあなたを、星はけっして笑いません。",
+          "出会いは偶然の仮面をかぶった必然かもしれません。今日は「探す」より「開く」が合いそうですね。",
+        ],
+        stale: [
+          "マンネリは、愛が枯れた印ではなく、ふたりで慣れてしまった優しさのあとでしょう。色を足すなら、日常の片隅から。",
+          "同じ景色でも、光の角度を変えれば別の絵になります。言い回しひとつ、待ち合わせの場所ひとつ、小さな冒険を。",
+          "関係は生き物です。今日は「いつもと違う挨拶」を試してみて。ささやかな違和感が、新しい息吹になりますね。",
+          "慣れは安心のふりをした眠りです。そっと肩を揺らすような、やさしいサプライズが鍵になりそうです。",
+        ],
+        drift: [
+          "距離は、必ずしも冷たさではありません。お互いの輪郭を取り戻すための、静かな余白かもしれませんね。",
+          "見直しは終わりの前触れではなく、正直さが戻ってくる合図でもあります。責めず、事実だけをそっと並べて。",
+          "ふたりのあいだに霧が立ったら、名前を呼ぶ声を小さくしてみて。返事は、すぐでなくてもいいのです。",
+          "離れて見えてくるものがあります。今日は、相手の言葉の奥にある「怖さ」に目を向けてあげると、道がほどけやすいでしょう。",
+        ],
+      };
+
+      /** 星座フレーバー：恋（短文） */
+      var LOVE_SIGN_FLAVOR = {
+        aries: "火のごときあなたのまなざしは、恋にも勢いをくれますが、今日は一拍置いたやさしさが花を開かせそうですね。",
+        taurus: "土のように揺がない誠実さが、相手の足元をあたためます。急がず、味わうように寄り添って。",
+        gemini: "風のように言葉が舞う日。軽やかさの奥に、ひとつだけ本音の種を混ぜてみてくださいね。",
+        cancer: "月のように満ち欠けする心は自然です。包みすぎず、見守りすぎず、境界線にリボンをかけて。",
+        leo: "太陽のようなあなたの輝きは、恋でも誇り高く。けれど今日は、影を照らす光にも目を向けてみて。",
+        virgo: "細やかな気づきが愛になります。完璧な返事より、誠実な一行が、相手の胸に届きやすいでしょう。",
+        libra: "秤のように揺れるのは、美しさへの感受性のせい。公平さと、自分の願いを、両方すくい上げて。",
+        scorpio: "深い水のような情は、時間をかけて染み込みます。表面より、静かな約束に耳を澄ませてみて。",
+        sagittarius: "矢のように真っ直ぐな想いは、遠くまで飛びます。着地点は、やさしさで包んであげてね。",
+        capricorn: "山のように黙って支える力が、恋にも宿ります。言葉少なでも、眼差しで十分伝わる日でしょう。",
+        aquarius: "風変わりなあなたの自由さが、誰かの常識をほどきます。遠ざけず、並んで空を見上げて。",
+        pisces: "水のように溶け合う共感は、境界を曖昧にします。夢と現のあいだに、小さな杭を打ってあげて。",
+      };
+
+      /** 状況別：今日の恋愛アドバイス（具体的行動） */
+      var LOVE_ACTIONS = {
+        general: [
+          "今日は<strong>笑顔で先手を打つ</strong>と吉でしょう。あなたから軽やかなひと声をかけるだけで、流れがやわらかく動き出しますね。",
+          "今日は<strong>相手の話の最後まで聞く</strong>と吉。返事を急がず、「うん」と頷く時間が、信頼の布石になります。",
+          "今日は<strong>小さな感謝を言葉にする</strong>と吉でしょう。具体的な出来事ひとつに紐づけて伝えると、心に残りやすいですね。",
+          "今日は<strong>いつもと違う帰り道</strong>を試すと吉。景色が変われば、気持ちの角度もほんの少し変わります。",
+        ],
+        crush: [
+          "今日は<strong>目を見て三秒だけ微笑む</strong>と吉でしょう。言葉がなくても、温度はちゃんと届きますね。",
+          "今日は<strong>共通の話題をひとつだけ投げる</strong>と吉。答えを急がず、会話の玉をそっと返してあげて。",
+          "今日は<strong>相手の名前を呼ぶ</strong>と吉でしょう。響きのなかに、あなたの誠実さが滲みます。",
+          "今日は<strong>手紙やメッセージを短く一行</strong>と吉。長さより、一句の芯を大切にされて。",
+        ],
+        reunion: [
+          "今日は<strong>謝りたいことを一文にまとめる</strong>と吉でしょう。弁解より、事実と気持ちだけを静かに。",
+          "今日は<strong>相手のペースを問う一言</strong>と吉。「急がなくていいよ」と添えると、扉が開きやすいですね。",
+          "今日は<strong>過去の話を一度だけ振り、いまの願いを述べる</strong>と吉。未来の地図を一緒に広げるイメージで。",
+          "今日は<strong>会うなら短時間・落ち着いた場所</strong>と吉でしょう。長さより、空気の質を大切に。",
+        ],
+        newlove: [
+          "今日は<strong>趣味の輪に足を踏み入れる</strong>と吉。共通の喜びが、自然な糸になりますね。",
+          "今日は<strong>服装や小物にひとつだけ心を込める</strong>と吉でしょう。派手さより、清らかさが目に留まります。",
+          "今日は<strong>人の紹介を素直に受けてみる</strong>と吉。偶然の仮面をかぶった縁が近づくかもしれません。",
+          "今日は<strong>「ありがとう」を声に出す回数を増やす</strong>と吉。やわらかい人だと、空気が伝えてくれます。",
+        ],
+        stale: [
+          "今日は<strong>ふたりで初めての店をひとつ</strong>と吉でしょう。メニューを一緒に選ぶ時間が、新しい息吹になります。",
+          "今日は<strong>昔の写真を一枚だけ見返す</strong>と吉。懐かしさを言葉にすると、いまの感謝が浮かび上がりますね。",
+          "今日は<strong>相手の「最近好きなもの」を聞く</strong>と吉。変化を知ることが、親密さの扉です。",
+          "今日は<strong>手をつなぐ・肩を寄せるなど、触れ方をひとつ変える</strong>と吉でしょう。ささやかな違いが、大きな波紋に。",
+        ],
+        drift: [
+          "今日は<strong>「怖いこと」を責めずに言葉にする</strong>と吉。弱さを見せ合うほど、距離はやわらぎやすいですね。",
+          "今日は<strong>沈黙を埋めず、そばにいる</strong>と吉でしょう。言葉より、呼吸のリズムを合わせる時間を。",
+          "今日は<strong>感謝を三つ、箇条書きで伝える</strong>と吉。批判の前に、灯りを置いてから話してみて。",
+          "今日は<strong>相手の都合を先に聞く</strong>と吉。優先順位を尊重することが、信頼の布石になりますね。",
+        ],
+      };
+
+      /** 六十四卦ごとの恋の読み（易学） */
+      var HEX64 = [
+        { name: "乾為天（けん）", text: "天は健なり。剛健さを以て自らを強くせよ。", love: "誠の芯を曲げなければ、想いは高く澄んだところへ昇っていきますね。飾らない宣言が、相手の胸に届きやすい日でしょう。" },
+        { name: "坤為地（こん）", text: "地は順なり。受け容れて厚く載せば、万物が育つ。", love: "受け止める力が愛になります。相手の歩幅に合わせつつ、自分の輪郭もやさしく保って。豊かな土は、急かされません。" },
+        { name: "水雷屯（とん）", text: "始生みの難あり。草創の苦は、後の繁栄の種。", love: "芽吹き前のもどかしさは、実りの前触れです。恋も、小さな一歩の積み重ねが、やがて道になりますね。" },
+        { name: "山水蒙（もう）", text: "幼穉のとき。学びに就けば、暗闇に灯がともる。", love: "わからなさを恥じず、「教えて」と頼める柔らかさが、ふたりの学びを始めます。素直さが一番の化粧でしょう。" },
+        { name: "水天需（じゅ）", text: "雲は天に昇るも、まだ雨を降らさず。待ちの徳。", love: "時を待つことは、諦めではありません。準備と祈りを重ねたあと、縁は自然に降り注ぎますね。" },
+        { name: "天水訟（しょう）", text: "訟い起こる。中を守り、上に争わずして吉。", love: "言い争いは火に油です。いまは勝ちを捨て、関係の火種を守るほうが、後から振り返って正しかったと思えるでしょう。" },
+        { name: "地水師（し）", text: "衆あり。律を正し、心一つにすれば衆は和する。", love: "礼節と誠実さが、愛の隊列を整えます。周囲への配慮も、ふたりの信頼を深める布石になりますね。" },
+        { name: "水地比（ひ）", text: "比輔あり。下から附くは、上の信によるなり。", love: "寄り添いは、上下ではなく、互いを支える姿勢です。信頼の輪を、小さく、確かに広げて。" },
+        { name: "風天小畜（しょうちく）", text: "小に畜え、力を蓄う。密云は雨を降らさず。", love: "大きな約束より、小さな積み重ねが吉。想いを少しずつ蓄え、焦らず雲行きを見上げてみて。" },
+        { name: "天沢履（り）", text: "虎尾を履む。愼みて行けば、咥まれずして亨る。", love: "デリケートな関係ほど、礼と歩幅が大切です。慎重さは冷たさではなく、相手を守るやさしさでしょう。" },
+        { name: "地天泰（たい）", text: "天地交わり泰なり。小人は外に去り、君子は内に在る。", love: "心が通じ合うとき、ふたりのあいだに春が来ます。外の雑音はそっと遠ざけ、内なる誠を大切に。" },
+        { name: "天地否（ひ）", text: "天地不交わり否なり。君子は栄禄を退きて身を守る。", love: "通じにくいときは、無理に開こうとせず、身を守る知恵を。今は充電の時期と捉え、内側の灯を養って。" },
+        { name: "天火同人（どうじん）", text: "同人于野。野に同じくすれば、亨りして利涉す。", love: "野に出るように、肩書を脱いだ正直さが縁を呼びます。同じ空を見上げる仲間として、そっと並んで。" },
+        { name: "火天大有（たいゆう）", text: "大有は尊い。遏悪揚善、順天に従えば天命を保つ。", love: "豊かさは、独占より分かち合いから生まれます。相手の良さを言葉にしてあげると、愛はさらに満ちていきますね。" },
+        { name: "地山謙（けん）", text: "謙は亨り、君子に終あり。高を下げて卑に就く。", love: "低く構えることは、卑下ではありません。相手を立てる眼差しが、長く続く縁の土台になります。" },
+        { name: "雷地予（よ）", text: "楽しみあり。建侯行師、天地の意に応ず。", love: "楽しみを共有できる関係は、強いです。小さな喜びを一緒に祝う時間を、意識してみて。" },
+        { name: "沢雷随（ずい）", text: "随は亨る。時に従えば咎なし。往に従えば有功。", love: "流れに逆らわず、相手のリズムを尊重すると吉。従うことと、自分を失うことは、別物ですね。" },
+        { name: "山風蠱（こ）", text: "蠱は事あり。先甲三日、後甲三日。終則有始。", love: "古いしがらみをほどく日。過去を責めず、これからの設計を静かに語り合えれば、再生の兆しが見えます。" },
+        { name: "地沢臨（りん）", text: "臨は大いに吉なり。教思は容保に在り。", love: "見守る眼差しが愛になります。上からではなく、横に座って、相手の話に耳を傾けて。" },
+        { name: "風地観（かん）", text: "観は盥を荐げて不おくる。下に観て化する。", love: "観察は、詰めることではありません。相手の本音の揺らぎを、静かに見つめてあげて。" },
+        { name: "火雷噬嗑（ぜこう）", text: "噬嗑は合す。物に合わざれば、噬嗑の用なし。", love: "食い違いは、噛み合わせの前ぶれかもしれません。歯を立てすぎず、噛みしめるべき誠だけを残して。" },
+        { name: "山火賁（ひ）", text: "賁は亨らず小利有り。文を飾るは、質の上にあらず。", love: "飾りは美しいですが、芯がなければ散ります。見た目より、言葉の奥の温度を大切にされて。" },
+        { name: "山地剥（はく）", text: "剥は落つ。小人は剥ぐ。君子は車を剥がれず。", love: "剥がれるものがあっても、根は残ります。失うことを恐れすぎず、残るものに感謝を置いて。" },
+        { name: "地雷復（ふく）", text: "復は七日にして来る。往は復る。陽の来たるなり。", love: "離れても、また陽は戻ります。復縁も再会も、時が熟すまで、自分を整えて待てばいいのです。" },
+        { name: "天雷无妄（むぼう）", text: "无妄は元亨、利貞。不正にすれば災あり。", love: "飾らない正直さが、一番の魅力です。小さな嘘も、長い目で見れば重くのしかかりますね。" },
+        { name: "山天大畜（たいちく）", text: "大畜は健に徳を畜う。賢者を養い、賢を知る。", love: "想いを蓄えるとき、相手を尊重する学びも一緒に育ちます。急がず、徳を積むように愛を深めて。" },
+        { name: "山雷頤（い）", text: "頤は貞に吉。口を慎み、言を観て食を観る。", love: "言葉は食べ物のようなもの。相手の心に合う温度で、少しずつ。毒になる言葉は、今日は飲み込んで。" },
+        { name: "沢風大過（たいか）", text: "大過は棟たる。棟たるは本末弱し。君子は独立す。", love: "盛り上がりすぎた期待は、梁がしなるように危ういです。軽やかな自立が、関係に余白をくれます。" },
+        { name: "坎為水（かん）", text: "習坎は心を習う。行は習い、信は心に在る。", love: "波は続いても、底流は変わりません。不安なときほど、信じる対象をひとつに絞ってみて。" },
+        { name: "離為火（り）", text: "離は麗す。柔は中に進み、亨りして畜牝牛吉。", love: "火のような情熱は、見える化が大事です。ただし、燃やしすぎないよう、やわらかな燃料を忘れずに。" },
+        { name: "沢山咸（かん）", text: "咸は感ず。柔は上に進み、二気は感応して相与う。", love: "感応は、言葉より先に肌で起こります。小さな触れ合い、視線の温度を、大切にされて。" },
+        { name: "雷風恒（こう）", text: "恒は久し。雷風は相与え、物は久しきを能う。", love: "続くこと自体が、愛の形のひとつ。派手さより、同じ朝を重ねる静けさを、誇ってみて。" },
+        { name: "天山遯（とん）", text: "遯は亨る。小利貞。小人は長く、君子は遯る。", love: "退くことは、負けではありません。関係を守るための距離を、恥じないで。後から道は開けます。" },
+        { name: "雷天大壮（たいそう）", text: "大壮は利貞。大は正に在り、強すぎれば折れる。", love: "強さは美しいですが、相手を圧しないよう。正しさの角を、布で包むイメージで。" },
+        { name: "火地晋（しん）", text: "晋は進む。明は地上に出で、順に麗して自ら昭明。", love: "前に進むとき、光は足元から。相手を照らす前に、自分の誠が澄んでいるか、そっと確かめて。" },
+        { name: "地火明夷（めいい）", text: "明夷は傷つく。明は地中に入る。君子は晦にして明を用う。", love: "傷つく夜もあります。光を隠して耐えるときは、内なる灯を誰にも見せず守ればいいのです。" },
+        { name: "風火家人（かじん）", text: "家人は女正位乎内、男正位乎外。天地の大義。", love: "役割より、互いを尊重する秩序が大切です。小さな家事の感謝も、愛の祭りになりますね。" },
+        { name: "火沢睽（けい）", text: "睽は小事吉。火動して沢に上り、二女は同居せず。", love: "すれ違いは、別の場所から同じ空を見ているだけかもしれません。小さな和解の手を、差し出してみて。" },
+        { name: "水山蹇（けん）", text: "蹇は難あり。利は西南に在り。往に蹇れば来に誉あり。", love: "道が険しくても、引き返す勇気も誉れです。無理な登山より、休息を選ぶほうが吉になる日も。" },
+        { name: "雷水解（げ）", text: "解は利西南。雷雨作りて百果草木は皆甲坼く。", love: "凍りついた心が解けるときは、雷のあとのように一気かもしれません。詰めず、自然に任せて。" },
+        { name: "山沢損（そん）", text: "損は二簋を用いて享す。損下益上、其道は上行す。", love: "損ずる覚悟がある愛は、深いです。自分を削りすぎないよう、底辺だけは守って。" },
+        { name: "風雷益（えき）", text: "益は利有り。利は涉る。木道は行き、益は動に日く。", love: "与え合うほど、ふたりとも豊かになります。小さな贈り物や言葉のお裾分けが、縁を肥やしますね。" },
+        { name: "沢天夬（かい）", text: "夬は揚于王庭。孚は号にあり。危を告げれば自らに光あり。", love: "決断のときは、公の場より、まず胸の内で正直に。危うさを隠さないほうが、光は増します。" },
+        { name: "天風姤（こう）", text: "姤は女壮ならず。取るに勿れ。天地は遇う。", love: "出会いは突然訪れます。軽やかに受け止めつつ、深く縛られすぎない余白も、大切にされて。" },
+        { name: "沢地萃（すい）", text: "萃は亨る。王は廟に在り。利は見大人。亨は用大牲。", love: "人が集う場に縁も集います。心を込めた挨拶が、見えない糸を結びますね。" },
+        { name: "地風升（しょう）", text: "升は元亨。南征吉。地中生木、升は順に積む。", love: "関係は木のように、年輪を重ねて育ちます。急成長より、順を追って。" },
+        { name: "沢水困（こん）", text: "困は亨る。貞は大人吉。致命遂志、君子の道。", love: "窮地も、誠を通せば道は開けます。相手に救いを求めすぎず、自分の志を整えて。" },
+        { name: "水風井（せい）", text: "井は改邑せず。渇えず、汲む者もまた渇かず。", love: "尽きない優しさは、誰かのための井戸のようなもの。与えすぎず、枯れない量を意識して。" },
+        { name: "沢火革（かく）", text: "革は巳日にして乃ち孚す。元亨、利貞、悔亡。", love: "変化を恐れず、でも準備の日を置くと吉。いまの関係を壊すのではなく、生まれ変わらせるつもりで。" },
+        { name: "火風鼎（てい）", text: "鼎は元吉、亨る。木に火あり、聖人は享して上帝を饗す。", love: "新しい器に、いまの想いを煮込む日。古い苦みを出し切ってから、次のスパイスを。" },
+        { name: "震為雷（しん）", text: "震は亨る。震来るは虩虩、笑言は啞啞。震は百里を驚かす。", love: "驚きは、関係に刺激を与えます。雷のあとには空が澄むように、正直な対話を。" },
+        { name: "艮為山（ごん）", text: "艮は止む。時に止むこと君子の思うところ。", love: "止まることも、愛の所作です。追わず、押さず、境界に石を置くように静かに。" },
+        { name: "風山漸（ぜん）", text: "漸は女帰るに吉、利貞。鴻は漸りて陸に進む。", love: "段階を踏む恋は、確かです。飛び級の情熱より、一歩ずつ陸へ上がる鴻のように。" },
+        { name: "雷沢帰妹（きまい）", text: "帰妹は征凶、无攸利。少女は長女に従う。", love: "順序を飛ばすと、後でつまずきやすいです。相手の人生の段階も尊重し、焦らず整えて。" },
+        { name: "雷火豊（ほう）", text: "豊は亨る。王は之を假す。憂いは日中に在り。", love: "満ちるときほど、影に気を配って。華やかさの裏で、相手の疲れに気づけると吉です。" },
+        { name: "火山旅（りょ）", text: "旅は小亨。旅は貞に吉。山に火あり、君子は刑を明らかにして獄を慎む。", love: "旅のような恋は、軽やかさが命。長居しすぎず、礼を忘れず、次の宿までの余白を。" },
+        { name: "巽為風（そん）", text: "重巽は申命を命ず。剛は中に在り、志は行く。", love: "そっと通り抜ける風のように、相手の心に入り込む。命令ではなく、合図で。" },
+        { name: "兌為沢（だ）", text: "兌は亨る。利貞。剛中に在り、柔外に在り。", love: "笑顔と言葉の潤いが、関係を豊かにします。芯はしっかり、表面はやわらかに。" },
+        { name: "風水渙（かん）", text: "渙は亨る。王は大廟に在り。渙は群を離す。", love: "固まった心がほどけるとき、新しい流れが生まれます。過去のしこりを、水に溶かすイメージで。" },
+        { name: "水沢節（せつ）", text: "節は亨る。苦節は貞にして悔いあり。", love: "節度ある愛は、長く続きます。与える量も受け取る量も、今日は「ちょうどよさ」を意識されて。苦しい我慢は、やわらかい境界線に変えて。" },
+        { name: "風沢中孚（ちゅうふ）", text: "中孚は豚魚吉。信は及び、利は涉る。利貞。", love: "信は小さな魚にも届きます。派手な証より、目を見て約束する一言が、縁を深めますね。" },
+        { name: "雷山小過（しょうか）", text: "小過は亨る。可なり小に過ぐべし。不可なり大に過ぐべからず。", love: "小さな過ちは、やわらげやすいです。大きな決断より、今日できる小さなやさしさを。" },
+        { name: "水火既済（きさい）", text: "既済は亨る小利貞。初吉終乱。水は火の上に在る。", love: "成就のあとも油断は禁物です。感謝の言葉を、習慣のなかに忍ばせて。" },
+        { name: "火水未済（みさい）", text: "未済は亨る。狐は濡る。小狐は濟ろうとして尾を濡らす。", love: "まだ渡りきっていなくても、大丈夫。尾を濡らすくらいの勇気が、縁を次の岸へ運びます。" },
+      ];
+
+      var OVERALL = {
+        aries: [
+          "勢いに乗れる一日でしょう。先頭に立つより、仲間の呼吸に耳を澄ませると、道が開けますね。",
+          "新しい種を蒔くには良い日です。焦らず地を踏みしめて、一歩の重みを味わって。",
+          "衝動はエネルギーに変えられます。言葉は一度冷ましてから渡すと、やさしく届きそうです。",
+        ],
+        taurus: [
+          "五感を大切にされて。味・音・肌触りが、静かに運を呼びますね。",
+          "堅実さが評価される流れです。無理な拡張より、手元の整頓が吉でしょう。",
+          "変化を恐れず、でも土台は崩さない。そのバランスが、今日の鍵になります。",
+        ],
+        gemini: [
+          "言葉が鍵の日です。雑談のなかに、小さなヒントが転がっているでしょう。",
+          "情報の往来が活発になりそうです。整理してから渡すと、信頼が深まりますね。",
+          "二つのことを同時に進めるなら、優先順位だけ決めて、心に余白を。",
+        ],
+        cancer: [
+          "居場所と安心がテーマです。小さな癒やしを、意識してみて。",
+          "感情の波は自然なもの。受け止めたうえで、境界線をやさしく引いて。",
+          "守りたいものが見える日です。言葉より、そばにいる時間が宝物になりそうですね。",
+        ],
+        leo: [
+          "存在感が輝きます。謙虚な一歩が、さらに光を増やしてくれるでしょう。",
+          "創造と表現に吉です。批評より、まず形にしてみると、風が吹きますね。",
+          "誇りと優しさの両立を。称賛は人にも、自分にも、公平に。",
+        ],
+        virgo: [
+          "細部に神が宿る日です。手を抜かないところに、評価が集まりますね。",
+          "健康と習慣を見直す好機です。小さな改善の積み重ねが、実を結びます。",
+          "分析は十分なら、あとは実行だけ。完璧より完了を、そっと褒めてあげて。",
+        ],
+        libra: [
+          "調和と美。バランスを取り直すと、道が静かに開けそうです。",
+          "対立より対話を。相手の顔色より、自分の軸を大切にされて。",
+          "選択に迷うなら、長期的な美しさで決めてみて。",
+        ],
+        scorpio: [
+          "深いところから力が湧きます。表面的な勝負より、本質へ目を向けて。",
+          "秘密と信頼。軽く触れず、重みを共有できる関係を、大切に。",
+          "再生の兆しです。手放すものが、次の扉を開く鍵になるでしょう。",
+        ],
+        sagittarius: [
+          "視野が広がります。遠くを見るほど、近道が見えてくる日ですね。",
+          "学びと旅がテーマ。未知への一歩が、運を連れてきてくれそうです。",
+          "理想は高く、足元は確かに。冗談に、ほんの少し真実が混じるでしょう。",
+        ],
+        capricorn: [
+          "積み上げが実を結びます。短期より長期の設計が、心に合いそうです。",
+          "責任と実績が光る日です。休むことも、戦略の一部ですね。",
+          "山頂を見失わず、今日の一歩を確実に。焦らず、登ります。",
+        ],
+        aquarius: [
+          "独自性が味方です。常識の外に、答えがあるかもしれませんね。",
+          "仲間と未来の話を。個の自由と連帯のバランスを、やさしく探して。",
+          "固定観念をほどくと、風のように軽やかに進めるでしょう。",
+        ],
+        pisces: [
+          "直感と夢。論理で説明できない導きを、大切にされて。",
+          "境界が溶ける日です。他者の感情に飲まれすぎないよう、水際で深呼吸を。",
+          "芸術・祈り・静けさ。魂が喜ぶ時間を、少しでも取ってみて。",
+        ],
+      };
+
+      var LOVE = ["★★★★☆", "★★★☆☆", "★★★★★", "★★☆☆☆", "★★★★☆"];
+      var WORK = ["★★★☆☆", "★★★★☆", "★★★★★", "★★★☆☆", "★★★★☆"];
+      var MONEY = ["★★★☆☆", "★★★★☆", "★★★☆☆", "★★★★☆", "★★☆☆☆"];
+
+      var AFFIRMATIONS = [
+        "私は愛される存在として、ここに生まれてきました。",
+        "私のやさしさは、誰かの明日を静かに照らしています。",
+        "私は十分に歩いてきました。いまの呼吸を誇っていいのです。",
+        "私の願いは、時をかけて叶うにふさわしいほど深いのです。",
+        "私は自分を責めすぎず、小さな進歩を祝福できます。",
+        "私の心は、浄化のあとに澄んだ水のように澄んでいきます。",
+        "私は怖さの奥にある勇気に、気づくことができます。",
+        "私の言葉は、やさしさを運ぶ風になれます。",
+        "私は今日という日を、自分のために選び直せます。",
+        "私の縁は、急がず、しかし確かに近づいてきます。",
+        "私は一人でも、孤独ではありません。光は内側にもあります。",
+        "私の誠実さは、見えないところで実を結んでいます。",
+        "私は失敗を終わりではなく、学びの扉として受け止められます。",
+        "私のペースで進めば、道は必ず開けます。",
+        "私は自分を抱きしめ、明日の自分に手紙を書けます。",
+      ];
+
+      var REFRAMES = [
+        "いま胸のざわめきは、浄化のための雨のようなものですね。降り終わったあと、空は少しずつ高くなります。",
+        "不安は、大切にしたいものの裏返しかもしれません。布石が静かに整う時間だと捉えてみて。",
+        "迷いは、いくつかの正しさが重なっているサインです。急いで一つに決めなくても、大丈夫ですよ。",
+        "立ち止まりは後退ではありません。弦を引くための「引き」で、次の一矢がまっすぐ飛びます。",
+        "心が重いときは、魂が休みたがっているのです。充電の時間と、自分に許可を出してあげて。",
+        "小さな焦りは、大きな願いの影です。願いを否定せず、呼吸だけ整えてみましょう。",
+      ];
+
+      var CLOSINGS_ALWAYS = [
+        "陰が極まれば陽に転じます。いまは充電のときとして、自分を責めず、やわらかく過ごされて。",
+        "星は急かしません。あなたの歩幅で、十分すぎるほど美しいのです。",
+        "今日という日は、あなたがここにいること自体が、すでに奇跡のようなものですね。",
+        "願いは小さな灯火のように、風を受けても消えずに揺れています。そっと手をかざしてあげて。",
+      ];
+
+      var CLOSINGS_WHEN_LOW = [
+        "運気の波が低く見える日でも、根は生きています。今は土のなかで種が眠っているだけでしょう。",
+        "星の明るさは一定ではありません。薄い夜ほど、月明かりが肌に沁みるのです。",
+      ];
+
+      var INTRO_OVERALL = [
+        "暁より、あなたの星座の気配を伺いました。",
+        "星の配置をそっと読み解きました。どうか、肩の力を抜いて聞いてくださいね。",
+      ];
+
+      var INTRO_LOVE = [
+        "恋と縁のところだけ、星と卦の両方からお届けします。",
+        "いまのあなたの恋のかたちに合わせて、星座と易学で重ねてみました。",
+      ];
+
+      var INTRO_HEX = [
+        "今日の卦が、静かにメッセージを運んできました。",
+        "古の象が、いまのあなたに何を語るか。耳を澄ませてみてくださいね。",
+      ];
+
+      var birthInput = document.getElementById("birth");
+      var loveSituation = document.getElementById("loveSituation");
+      var btn = document.getElementById("btn");
+
+      var resultOverall = document.getElementById("resultOverall");
+      var resultLove = document.getElementById("resultLove");
+      var yijingBlock = document.getElementById("yijingBlock");
+      var reframeBlock = document.getElementById("reframeBlock");
+      var affirmBlock = document.getElementById("affirmBlock");
+
+      var overallIntro = document.getElementById("overallIntro");
+      var signLabel = document.getElementById("signLabel");
+      var fortuneText = document.getElementById("fortuneText");
+      var luckBars = document.getElementById("luckBars");
+
+      var loveIntro = document.getElementById("loveIntro");
+      var loveSignBadge = document.getElementById("loveSignBadge");
+      var sitBadge = document.getElementById("sitBadge");
+      var loveZodiacText = document.getElementById("loveZodiacText");
+      var loveHexName = document.getElementById("loveHexName");
+      var loveHexText = document.getElementById("loveHexText");
+      var loveActionBlock = document.getElementById("loveActionBlock");
+
+      var hexIntro = document.getElementById("hexIntro");
+      var hexName = document.getElementById("hexName");
+      var hexText = document.getElementById("hexText");
+
+      var reframeText = document.getElementById("reframeText");
+      var affirmationText = document.getElementById("affirmationText");
+      var psychNote = document.getElementById("psychNote");
+      var closingWarm = document.getElementById("closingWarm");
+      var todayNote = document.getElementById("todayNote");
+
+      var today = new Date();
+      var iso =
+        today.getFullYear() +
+        "-" +
+        String(today.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(today.getDate()).padStart(2, "0");
+      birthInput.max = iso;
+
+      btn.addEventListener("click", function () {
+        var val = birthInput.value;
+        if (!val) {
+          alert("生年月日を選んでくださいね。");
+          return;
+        }
+        var situ = loveSituation.value;
+        var parts = val.split("-");
+        var m = parseInt(parts[1], 10);
+        var d = parseInt(parts[2], 10);
+        var sign = getSunSign(m, d);
+
+        var seedStr = val + "|" + situ + "|" + iso;
+        var seed = hashString(seedStr);
+        var rand = mulberry32(seed);
+
+        var overallList = OVERALL[sign.key];
+        var overallPick = overallList[Math.floor(rand() * overallList.length)];
+        var li = Math.floor(rand() * LOVE.length);
+        var wi = Math.floor(rand() * WORK.length);
+        var mi = Math.floor(rand() * MONEY.length);
+
+        var sitMsgs = LOVE_SIT[situ];
+        var sitPick = sitMsgs[Math.floor(rand() * sitMsgs.length)];
+        var signFlavor = LOVE_SIGN_FLAVOR[sign.key];
+        var actions = LOVE_ACTIONS[situ];
+        var actionPick = actions[Math.floor(rand() * actions.length)];
+
+        var hexIndex = Math.floor(rand() * HEX64.length);
+        var hex = HEX64[hexIndex];
+
+        overallIntro.textContent = INTRO_OVERALL[Math.floor(rand() * INTRO_OVERALL.length)];
+        signLabel.textContent = "太陽星座：" + sign.ja;
+        fortuneText.innerHTML =
+          "<p>" +
+          overallPick +
+          "</p><p>今日は、流れに身を任せつつ、自分の呼吸を大切にされて。無理に前へ出なくても、吉兆は静かに重なりますね。</p>";
+
+        luckBars.innerHTML =
+          '<div class="luck-row"><span class="luck-label">恋愛</span><div class="luck-bar"><div class="luck-fill" style="width:' +
+          (20 + li * 20) +
+          '%"></div></div><span>' +
+          LOVE[li] +
+          "</span></div>" +
+          '<div class="luck-row"><span class="luck-label">仕事</span><div class="luck-bar"><div class="luck-fill" style="width:' +
+          (20 + wi * 20) +
+          '%"></div></div><span>' +
+          WORK[wi] +
+          "</span></div>" +
+          '<div class="luck-row"><span class="luck-label">金運</span><div class="luck-bar"><div class="luck-fill" style="width:' +
+          (20 + mi * 20) +
+          '%"></div></div><span>' +
+          MONEY[mi] +
+          "</span></div>";
+
+        loveIntro.textContent = INTRO_LOVE[Math.floor(rand() * INTRO_LOVE.length)];
+        loveSignBadge.textContent = "太陽星座：" + sign.ja;
+        sitBadge.textContent = "いまのかたち：" + SIT_LABEL[situ];
+        loveZodiacText.innerHTML =
+          "<p>" +
+          sitPick +
+          "</p><p>" +
+          signFlavor +
+          "</p>";
+        loveHexName.textContent = hex.name + " — 恋の消息";
+        loveHexText.textContent = hex.love;
+        loveActionBlock.innerHTML =
+          "<strong>今日の恋愛アドバイス</strong><br>" +
+          actionPick +
+          "<br><span style=\"font-size:0.88rem;color:var(--text-muted);\">具体的な行動をひとつだけ、試してみてくださいね。</span>";
+
+        hexIntro.textContent = INTRO_HEX[Math.floor(rand() * INTRO_HEX.length)];
+        hexName.textContent = hex.name;
+        hexText.textContent = hex.text;
+
+        reframeText.textContent = REFRAMES[Math.floor(rand() * REFRAMES.length)];
+
+        affirmationText.textContent = "「" + AFFIRMATIONS[Math.floor(rand() * AFFIRMATIONS.length)] + "」";
+        psychNote.textContent =
+          "※心理学では、肯定的な言葉を声に出して唱えると、自己効力感や気持ちの安定に役立つと言われています（個人差があります）。";
+
+        var loveLow = li <= 1;
+        var compositeLow = li + wi + mi <= 4;
+        var closing =
+          CLOSINGS_ALWAYS[Math.floor(rand() * CLOSINGS_ALWAYS.length)] +
+          (loveLow || compositeLow ? " " + CLOSINGS_WHEN_LOW[Math.floor(rand() * CLOSINGS_WHEN_LOW.length)] : "");
+        closingWarm.textContent = closing;
+
+        var show = [resultOverall, resultLove, yijingBlock, reframeBlock, affirmBlock];
+        for (var i = 0; i < show.length; i++) show[i].classList.add("visible");
+
+        todayNote.textContent =
+          "占った日：" +
+          today.getFullYear() +
+          "年" +
+          (today.getMonth() + 1) +
+          "月" +
+          today.getDate() +
+          "日（同じ条件なら、この日は同じ結果になります）";
+      });
+    })();
+  </script>
+</body>
+</html>
