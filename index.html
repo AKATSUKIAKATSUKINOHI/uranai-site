@@ -273,9 +273,51 @@
       transition: width 0.85s ease-out;
     }
 
+    .luck-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.2rem;
+      min-width: 6.8em;
+    }
+
+    .luck-icons {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.08em;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .luck-char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.05em;
+      min-width: 1.05em;
+    }
+
+    .luck-score {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
     .yijing { border-left: 3px solid var(--crimson-light); padding-left: 1rem; margin-top: 0.45rem; }
     .yijing-name { font-size: 0.78rem; color: var(--gold-dim); margin-bottom: 0.35rem; }
     .yijing-text { font-size: 1.02rem; line-height: 1.85; margin: 0; }
+    .yijing-easy {
+      margin-top: 0.6rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 2px;
+      background: rgba(201, 169, 98, 0.06);
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.8;
+    }
 
     .reframe-box {
       margin-top: 0.75rem;
@@ -333,6 +375,63 @@
       line-height: 1.85;
     }
 
+    .mini-note {
+      margin-top: 0.55rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .biorhythm-grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .graph-card {
+      padding: 0.7rem;
+      border: 1px solid rgba(201, 169, 98, 0.2);
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 2px;
+    }
+
+    .graph-title {
+      font-size: 0.78rem;
+      color: var(--gold-dim);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.06em;
+    }
+
+    .bio-canvas {
+      width: 100%;
+      height: 170px;
+      display: block;
+      border-radius: 2px;
+      background: rgba(8, 6, 8, 0.8);
+    }
+
+    .bio-legend {
+      margin-top: 0.45rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-good { color: #d4b16c; }
+    .legend-bad { color: #c76b77; }
+
+    .dir-wrap {
+      margin-top: 0.5rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .dir-item {
+      padding: 0.75rem 0.85rem;
+      border-left: 3px solid var(--gold-dim);
+      background: rgba(201, 169, 98, 0.05);
+      line-height: 1.8;
+      font-size: 0.92rem;
+    }
+
     .sig {
       text-align: right;
       font-size: 0.82rem;
@@ -341,11 +440,56 @@
       letter-spacing: 0.06em;
     }
 
+    .long-report {
+      font-size: 0.95rem;
+      line-height: 1.95;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
     .date-note {
       font-size: 0.72rem;
       color: var(--text-muted);
       margin-top: 1rem;
       text-align: center;
+    }
+
+    .loyalty-card {
+      border: 1px solid rgba(201, 169, 98, 0.25);
+      background: rgba(201, 169, 98, 0.05);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.1rem;
+      border-radius: 2px;
+    }
+
+    .loyalty-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .loyalty-value {
+      color: var(--gold);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .keyword-box {
+      margin-top: 0.5rem;
+      padding: 0.6rem 0.7rem;
+      border-left: 3px solid var(--gold-dim);
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 0.9rem;
+    }
+
+    .history-mini {
+      margin-top: 0.55rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.7;
     }
 
     footer {
@@ -366,10 +510,32 @@
       <p class="tagline">占い師・<span class="name-gold">暁（あかつき）</span>が、星座と易学でそっと寄り添います</p>
     </header>
 
+    <section class="loyalty-card" aria-live="polite">
+      <div class="loyalty-row">
+        <span>連続で訪れた日数</span>
+        <span class="loyalty-value" id="streakCount">0日</span>
+      </div>
+      <div class="loyalty-row">
+        <span>前回の訪問</span>
+        <span id="lastVisitText">はじめまして</span>
+      </div>
+      <div class="keyword-box" id="dailyKeyword">今日の合言葉：占いを始めると表示されます。</div>
+      <div class="history-mini" id="historyList">最近の記録：まだありません。</div>
+    </section>
+
     <section class="card" aria-labelledby="input-heading">
       <h2 id="input-heading">お手紙の宛名</h2>
       <label for="birth">生年月日</label>
       <input type="date" id="birth" name="birth" max="" min="1900-01-01">
+
+      <div class="field-gap">
+        <label for="gender">性別（任意）</label>
+        <select id="gender" name="gender">
+          <option value="secret">秘密</option>
+          <option value="female">女性</option>
+          <option value="male">男性</option>
+        </select>
+      </div>
 
       <div class="field-gap">
         <label for="loveSituation">いまの恋のかたち（ひとつ選んでください）</label>
@@ -389,7 +555,7 @@
     </section>
 
     <section class="card result" id="resultOverall" aria-live="polite">
-      <h2>星座の総合の星あかり</h2>
+      <h2>今日の星座占い</h2>
       <div class="from-akatsuki" id="overallIntro"></div>
       <div class="sign-badge" id="signLabel"></div>
       <div class="fortune-body" id="fortuneText"></div>
@@ -410,7 +576,9 @@
       <div class="yijing" style="margin-top:0;">
         <div class="yijing-name" id="loveHexName"></div>
         <p class="yijing-text" id="loveHexText"></p>
+        <div class="yijing-easy" id="loveHexEasyText"></div>
       </div>
+      <div class="love-action" id="futureTypeBlock"></div>
       <div class="love-action" id="loveActionBlock"></div>
       <p class="sig">— 暁（あかつき）</p>
     </section>
@@ -421,6 +589,44 @@
       <div class="yijing">
         <div class="yijing-name" id="hexName"></div>
         <p class="yijing-text" id="hexText"></p>
+        <div class="yijing-easy" id="hexEasyText"></div>
+      </div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="biorhythmBlock">
+      <h2>今日のバイオリズム</h2>
+      <div class="from-akatsuki" id="bioIntro"></div>
+      <div class="biorhythm-grid">
+        <div class="graph-card">
+          <div class="graph-title">24時間（1時間刻み）総合波</div>
+          <canvas id="bioCanvas24h" class="bio-canvas" width="480" height="170"></canvas>
+          <div class="bio-legend"><span class="legend-good">■ 上向き（良い時期）</span> / <span class="legend-bad">■ 下向き（整える時期）</span></div>
+        </div>
+        <div class="graph-card">
+          <div class="graph-title">ひと月（30日）総合波</div>
+          <canvas id="bioCanvasMonth" class="bio-canvas" width="480" height="170"></canvas>
+          <div class="bio-legend"><span class="legend-good">■ 上向き（良い時期）</span> / <span class="legend-bad">■ 下向き（整える時期）</span></div>
+        </div>
+      </div>
+      <p class="mini-note" id="bioNote"></p>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="moneyBlock">
+      <h2>金運の読み</h2>
+      <div class="from-akatsuki" id="moneyIntro"></div>
+      <div class="fortune-body" id="moneyText"></div>
+      <div class="love-action" id="moneyAction"></div>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
+
+    <section class="card result" id="directionBlock">
+      <h2>方角の消息</h2>
+      <div class="from-akatsuki">今日は方位の気配も添えておきますね。</div>
+      <div class="dir-wrap">
+        <div class="dir-item" id="luckyDirection"></div>
+        <div class="dir-item" id="careDirection"></div>
       </div>
       <p class="sig">— 暁（あかつき）</p>
     </section>
@@ -446,6 +652,13 @@
     </section>
 
     <p class="date-note" id="todayNote"></p>
+
+    <section class="card result" id="reportBlock">
+      <h2>最後の総評</h2>
+      <div class="from-akatsuki">星座・易学・恋・バイオリズム・金運・方位を重ね、今日を明るく締めくくります。</div>
+      <p class="long-report" id="finalReport"></p>
+      <p class="sig">— 暁（あかつき）</p>
+    </section>
 
     <footer>
       娯楽・自己省察用の占いです。医療・投資の判断には使わないでください。
@@ -495,6 +708,12 @@
         newlove: "新しい出会い",
         stale: "マンネリ打破",
         drift: "距離・見直し",
+      };
+
+      var GENDER_LABEL = {
+        female: "女性",
+        male: "男性",
+        secret: "秘密",
       };
 
       /** 状況別：恋のメッセージ（暁口調・詩的） */
@@ -724,9 +943,54 @@
         ],
       };
 
-      var LOVE = ["★★★★☆", "★★★☆☆", "★★★★★", "★★☆☆☆", "★★★★☆"];
-      var WORK = ["★★★☆☆", "★★★★☆", "★★★★★", "★★★☆☆", "★★★★☆"];
-      var MONEY = ["★★★☆☆", "★★★★☆", "★★★☆☆", "★★★★☆", "★★☆☆☆"];
+      /** 運勢バー幅に対応する100点満点の点数（恋・仕事・金運で共通） */
+      var LUCK_SCORE_100 = [42, 56, 72, 88, 100];
+
+      var YEN_MARK = "\uFFE5";
+      var MONEY_EMPTY = "\u25CB";
+
+      function loveIconsFromIndex(i) {
+        var n = [4, 3, 5, 2, 4][i];
+        var s = "";
+        for (var k = 0; k < 5; k++) s += k < n ? "♥" : "♡";
+        return s;
+      }
+
+      function workIconsFromIndex(i) {
+        var n = [3, 4, 5, 3, 4][i];
+        var s = "";
+        for (var k = 0; k < 5; k++) s += k < n ? "★" : "☆";
+        return s;
+      }
+
+      function moneyIconsFromIndex(i) {
+        var n = [4, 5, 3, 4, 2][i];
+        var s = "";
+        for (var k = 0; k < 5; k++) s += k < n ? YEN_MARK : MONEY_EMPTY;
+        return s;
+      }
+
+      function wrapLuckIcons(str) {
+        var out = "";
+        for (var i = 0; i < str.length; i++) {
+          out += '<span class="luck-char">' + str.charAt(i) + "</span>";
+        }
+        return out;
+      }
+
+      function luckRowHtml(label, fillPct, iconsStr, scoreVal) {
+        return (
+          '<div class="luck-row"><span class="luck-label">' +
+          label +
+          '</span><div class="luck-bar"><div class="luck-fill" style="width:' +
+          fillPct +
+          '%"></div></div><div class="luck-right"><span class="luck-icons">' +
+          wrapLuckIcons(iconsStr) +
+          '</span><span class="luck-score">' +
+          scoreVal +
+          "点／100点</span></div></div>"
+        );
+      }
 
       var AFFIRMATIONS = [
         "私は愛される存在として、ここに生まれてきました。",
@@ -767,6 +1031,57 @@
         "星の明るさは一定ではありません。薄い夜ほど、月明かりが肌に沁みるのです。",
       ];
 
+      var FUTURE_TYPES = {
+        crush: [
+          "近い将来、落ち着いた聞き上手タイプの人が現れやすいでしょう。最初は控えめでも、言葉の端々に誠実さがにじむ相手です。",
+          "近い将来、好奇心が強く会話のテンポが合うタイプが現れる流れです。友達のような距離から恋へ育ちやすいでしょう。",
+        ],
+        reunion: [
+          "近い将来、過去の出来事を責めずに受け止められる包容力タイプが現れやすいでしょう。再出発の土台を丁寧に作れる相手です。",
+          "近い将来、約束を守る現実派タイプが現れる気配です。感情の波に振り回されず、関係を安定させてくれそうです。",
+        ],
+        newlove: [
+          "近い将来、清潔感があり礼儀正しいタイプが自然に近づくでしょう。派手さより安心感で心が動きやすい流れです。",
+          "近い将来、趣味や学びの場で出会う知的タイプが現れやすいでしょう。共通テーマが縁の糸になります。",
+        ],
+        stale: [
+          "近い将来、行動力のある刺激タイプが関係に新風を入れるでしょう。停滞していた空気を明るく動かしてくれそうです。",
+          "近い将来、気配り上手で提案力のあるタイプが現れやすいです。マンネリ打破のきっかけを自然に作ってくれるでしょう。",
+        ],
+        drift: [
+          "近い将来、感情を言語化するのが得意な対話タイプが現れやすいです。距離感を整える助けになってくれるでしょう。",
+          "近い将来、静かに寄り添う癒しタイプが現れやすい流れです。急がず安心を育てる関係に向きます。",
+        ],
+        general: [
+          "近い将来、価値観を尊重してくれる誠実タイプが現れやすいでしょう。ゆっくり関係を深めるほど吉です。",
+          "近い将来、明るく前向きで背中を押してくれるタイプが現れやすいです。会話のあとに心が軽くなる相手でしょう。",
+        ],
+      };
+
+      var DIRECTIONS = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"];
+
+      var MONEY_MESSAGES = {
+        high: [
+          "金の流れは上向きでしょう。小さな投資や自己研鑽に使うと、巡りがさらに良くなりそうです。",
+          "臨時の喜びが近づく気配です。入ってきた分の一部を未来の種に回すと、実りは長続きしますね。",
+        ],
+        mid: [
+          "金運は安定の波にあります。増やすより、漏れを防ぐ意識が今日の豊かさを守るでしょう。",
+          "大きな勝負より、家計の整え直しが吉。支出を書き出すだけでも流れは変わります。",
+        ],
+        low: [
+          "今日は守りの金運です。焦って取り戻そうとせず、必要なものだけを丁寧に選ぶと良いでしょう。",
+          "出費が気になっても、今は調律の時期。無駄を一つ手放せば、気持ちの余白が戻りますね。",
+        ],
+      };
+
+      var MONEY_ACTIONS = [
+        "財布の中を整え、レシートを3枚だけ処分してみてください。停滞した気が流れやすくなります。",
+        "欲しい物は24時間寝かせてから決めると吉。衝動買いを防ぐほど、金運は安定します。",
+        "小銭をまとめて貯金箱へ。小さな蓄えが「私は守れている」という安心を育てます。",
+        "支払い前に深呼吸をひとつ。心が整うと、お金の使い方も整ってきます。",
+      ];
+
       var INTRO_OVERALL = [
         "暁より、あなたの星座の気配を伺いました。",
         "星の配置をそっと読み解きました。どうか、肩の力を抜いて聞いてくださいね。",
@@ -783,12 +1098,16 @@
       ];
 
       var birthInput = document.getElementById("birth");
+      var genderInput = document.getElementById("gender");
       var loveSituation = document.getElementById("loveSituation");
       var btn = document.getElementById("btn");
 
       var resultOverall = document.getElementById("resultOverall");
       var resultLove = document.getElementById("resultLove");
       var yijingBlock = document.getElementById("yijingBlock");
+      var biorhythmBlock = document.getElementById("biorhythmBlock");
+      var moneyBlock = document.getElementById("moneyBlock");
+      var directionBlock = document.getElementById("directionBlock");
       var reframeBlock = document.getElementById("reframeBlock");
       var affirmBlock = document.getElementById("affirmBlock");
 
@@ -803,17 +1122,36 @@
       var loveZodiacText = document.getElementById("loveZodiacText");
       var loveHexName = document.getElementById("loveHexName");
       var loveHexText = document.getElementById("loveHexText");
+      var loveHexEasyText = document.getElementById("loveHexEasyText");
+      var futureTypeBlock = document.getElementById("futureTypeBlock");
       var loveActionBlock = document.getElementById("loveActionBlock");
 
       var hexIntro = document.getElementById("hexIntro");
       var hexName = document.getElementById("hexName");
       var hexText = document.getElementById("hexText");
+      var hexEasyText = document.getElementById("hexEasyText");
+      var reportBlock = document.getElementById("reportBlock");
+      var finalReport = document.getElementById("finalReport");
+
+      var bioIntro = document.getElementById("bioIntro");
+      var bioCanvas24h = document.getElementById("bioCanvas24h");
+      var bioCanvasMonth = document.getElementById("bioCanvasMonth");
+      var bioNote = document.getElementById("bioNote");
+      var moneyIntro = document.getElementById("moneyIntro");
+      var moneyText = document.getElementById("moneyText");
+      var moneyAction = document.getElementById("moneyAction");
+      var luckyDirection = document.getElementById("luckyDirection");
+      var careDirection = document.getElementById("careDirection");
 
       var reframeText = document.getElementById("reframeText");
       var affirmationText = document.getElementById("affirmationText");
       var psychNote = document.getElementById("psychNote");
       var closingWarm = document.getElementById("closingWarm");
       var todayNote = document.getElementById("todayNote");
+      var streakCount = document.getElementById("streakCount");
+      var lastVisitText = document.getElementById("lastVisitText");
+      var dailyKeyword = document.getElementById("dailyKeyword");
+      var historyList = document.getElementById("historyList");
 
       var today = new Date();
       var iso =
@@ -824,6 +1162,178 @@
         String(today.getDate()).padStart(2, "0");
       birthInput.max = iso;
 
+      var RETENTION_WORDS = [
+        "整えるほど、運は味方する",
+        "焦らず一歩で流れが変わる",
+        "小さな実行が大きな追い風を呼ぶ",
+        "丁寧さは最強の開運術",
+        "今日は自分に優しく、でも前向きに",
+        "運勢は行動で育っていく",
+      ];
+
+      function getLocalJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function setLocalJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function toDateNumber(isoDate) {
+        return new Date(isoDate + "T00:00:00").getTime();
+      }
+
+      function updateRetentionPanel() {
+        var profile = getLocalJSON("starkei_profile", { streak: 0, lastVisit: null });
+        var history = getLocalJSON("starkei_history", []);
+
+        streakCount.textContent = (profile.streak || 0) + "日";
+        lastVisitText.textContent = profile.lastVisit ? profile.lastVisit : "はじめまして";
+
+        if (history.length) {
+          var latest = history.slice(-3).reverse();
+          var lines = latest.map(function (h) {
+            return "・" + h.date + " / " + h.sign + " / " + h.love;
+          });
+          historyList.textContent = "最近の記録：\n" + lines.join("\n");
+          historyList.style.whiteSpace = "pre-wrap";
+        } else {
+          historyList.textContent = "最近の記録：まだありません。";
+          historyList.style.whiteSpace = "normal";
+        }
+      }
+
+      function recordVisit(signJa, loveLabel, keywordText) {
+        var profile = getLocalJSON("starkei_profile", { streak: 0, lastVisit: null });
+        var history = getLocalJSON("starkei_history", []);
+        var todayNum = toDateNumber(iso);
+        var lastNum = profile.lastVisit ? toDateNumber(profile.lastVisit) : null;
+
+        if (lastNum === todayNum) {
+          profile.streak = profile.streak || 1;
+        } else if (lastNum && todayNum - lastNum === 86400000) {
+          profile.streak = (profile.streak || 0) + 1;
+        } else {
+          profile.streak = 1;
+        }
+
+        profile.lastVisit = iso;
+        history.push({ date: iso, sign: signJa, love: loveLabel, keyword: keywordText });
+        if (history.length > 30) history = history.slice(history.length - 30);
+
+        setLocalJSON("starkei_profile", profile);
+        setLocalJSON("starkei_history", history);
+        updateRetentionPanel();
+      }
+
+      updateRetentionPanel();
+
+      function calcDaysFromBirth(dateStr) {
+        var b = new Date(dateStr + "T00:00:00");
+        var t = new Date(iso + "T00:00:00");
+        return Math.floor((t - b) / 86400000);
+      }
+
+      function biorhythmValue(days, cycle) {
+        return Math.sin((2 * Math.PI * days) / cycle);
+      }
+
+      function moodLabel(v) {
+        if (v >= 75) return "高め";
+        if (v >= 45) return "安定";
+        return "低め";
+      }
+
+      function drawWaveGraph(canvas, values, stepLabelEvery, markerIndex, markerLabel) {
+        var dpr = window.devicePixelRatio || 1;
+        var cssW = canvas.clientWidth || 480;
+        var cssH = canvas.clientHeight || 170;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        var ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var w = cssW;
+        var h = cssH;
+        var padX = 14;
+        var padY = 16;
+        var midY = h / 2;
+        var drawW = w - padX * 2;
+        var amp = (h - padY * 2) * 0.42;
+
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(201,169,98,0.2)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(w - padX, midY);
+        ctx.stroke();
+
+        for (var g = 0; g <= 4; g++) {
+          var gy = padY + ((h - padY * 2) / 4) * g;
+          ctx.strokeStyle = "rgba(201,169,98,0.08)";
+          ctx.beginPath();
+          ctx.moveTo(padX, gy);
+          ctx.lineTo(w - padX, gy);
+          ctx.stroke();
+        }
+
+        var n = values.length;
+        var step = n > 1 ? drawW / (n - 1) : drawW;
+        for (var i = 0; i < n - 1; i++) {
+          var x1 = padX + i * step;
+          var x2 = padX + (i + 1) * step;
+          var y1 = midY - values[i] * amp;
+          var y2 = midY - values[i + 1] * amp;
+          var avg = (values[i] + values[i + 1]) / 2;
+          ctx.strokeStyle = avg >= 0 ? "#d4b16c" : "#c76b77";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(154,145,136,0.85)";
+        ctx.font = "11px serif";
+        for (var t = 0; t < n; t += stepLabelEvery) {
+          var tx = padX + t * step;
+          ctx.fillText(String(t), tx - 4, h - 4);
+        }
+
+        if (typeof markerIndex === "number" && markerIndex >= 0 && markerIndex <= n - 1) {
+          var mx = padX + markerIndex * step;
+          var idx = Math.max(0, Math.min(n - 1, Math.round(markerIndex)));
+          var my = midY - values[idx] * amp;
+
+          ctx.strokeStyle = "rgba(235, 223, 196, 0.95)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(mx, padY);
+          ctx.lineTo(mx, h - padY);
+          ctx.stroke();
+
+          ctx.fillStyle = "#f0dcb0";
+          ctx.beginPath();
+          ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (markerLabel) {
+            ctx.fillStyle = "#f0dcb0";
+            ctx.font = "11px serif";
+            ctx.fillText(markerLabel, Math.min(w - 58, mx + 6), Math.max(14, my - 8));
+          }
+        }
+      }
+
       btn.addEventListener("click", function () {
         var val = birthInput.value;
         if (!val) {
@@ -831,20 +1341,22 @@
           return;
         }
         var situ = loveSituation.value;
+        var gender = genderInput.value;
         var parts = val.split("-");
         var m = parseInt(parts[1], 10);
         var d = parseInt(parts[2], 10);
         var sign = getSunSign(m, d);
 
-        var seedStr = val + "|" + situ + "|" + iso;
+        var seedStr = val + "|" + situ + "|" + gender + "|" + iso;
         var seed = hashString(seedStr);
         var rand = mulberry32(seed);
 
         var overallList = OVERALL[sign.key];
         var overallPick = overallList[Math.floor(rand() * overallList.length)];
-        var li = Math.floor(rand() * LOVE.length);
-        var wi = Math.floor(rand() * WORK.length);
-        var mi = Math.floor(rand() * MONEY.length);
+        var retentionWord = RETENTION_WORDS[Math.floor(rand() * RETENTION_WORDS.length)];
+        var li = Math.floor(rand() * LUCK_SCORE_100.length);
+        var wi = Math.floor(rand() * LUCK_SCORE_100.length);
+        var mi = Math.floor(rand() * LUCK_SCORE_100.length);
 
         var sitMsgs = LOVE_SIT[situ];
         var sitPick = sitMsgs[Math.floor(rand() * sitMsgs.length)];
@@ -855,6 +1367,19 @@
         var hexIndex = Math.floor(rand() * HEX64.length);
         var hex = HEX64[hexIndex];
 
+        var days = calcDaysFromBirth(val);
+        var physical = biorhythmValue(days, 23);
+        var emotional = biorhythmValue(days, 28);
+        var intellectual = biorhythmValue(days, 33);
+
+        function toPercent(v) {
+          return Math.round((v + 1) * 50);
+        }
+
+        var pPct = toPercent(physical);
+        var ePct = toPercent(emotional);
+        var iPct = toPercent(intellectual);
+
         overallIntro.textContent = INTRO_OVERALL[Math.floor(rand() * INTRO_OVERALL.length)];
         signLabel.textContent = "太陽星座：" + sign.ja;
         fortuneText.innerHTML =
@@ -862,22 +1387,20 @@
           overallPick +
           "</p><p>今日は、流れに身を任せつつ、自分の呼吸を大切にされて。無理に前へ出なくても、吉兆は静かに重なりますね。</p>";
 
+        var lovePct = 20 + li * 20;
+        var workPct = 20 + wi * 20;
+        var moneyPct = 20 + mi * 20;
+        var loveScore = LUCK_SCORE_100[li];
+        var workScore = LUCK_SCORE_100[wi];
+        var moneyScore = LUCK_SCORE_100[mi];
+        var loveIc = loveIconsFromIndex(li);
+        var workIc = workIconsFromIndex(wi);
+        var moneyIc = moneyIconsFromIndex(mi);
+
         luckBars.innerHTML =
-          '<div class="luck-row"><span class="luck-label">恋愛</span><div class="luck-bar"><div class="luck-fill" style="width:' +
-          (20 + li * 20) +
-          '%"></div></div><span>' +
-          LOVE[li] +
-          "</span></div>" +
-          '<div class="luck-row"><span class="luck-label">仕事</span><div class="luck-bar"><div class="luck-fill" style="width:' +
-          (20 + wi * 20) +
-          '%"></div></div><span>' +
-          WORK[wi] +
-          "</span></div>" +
-          '<div class="luck-row"><span class="luck-label">金運</span><div class="luck-bar"><div class="luck-fill" style="width:' +
-          (20 + mi * 20) +
-          '%"></div></div><span>' +
-          MONEY[mi] +
-          "</span></div>";
+          luckRowHtml("恋愛", lovePct, loveIc, loveScore) +
+          luckRowHtml("仕事", workPct, workIc, workScore) +
+          luckRowHtml("金運", moneyPct, moneyIc, moneyScore);
 
         loveIntro.textContent = INTRO_LOVE[Math.floor(rand() * INTRO_LOVE.length)];
         loveSignBadge.textContent = "太陽星座：" + sign.ja;
@@ -890,6 +1413,12 @@
           "</p>";
         loveHexName.textContent = hex.name + " — 恋の消息";
         loveHexText.textContent = hex.love;
+        loveHexEasyText.textContent = "やさしい説明：いまの恋は「" + hex.name + "」の流れ。難しい理屈より、" + hex.love;
+        var futureTypeSet = FUTURE_TYPES[situ] || FUTURE_TYPES.general;
+        var futureTypePick = futureTypeSet[Math.floor(rand() * futureTypeSet.length)];
+        futureTypeBlock.innerHTML =
+          "<strong>近い将来に現れやすい恋のタイプ</strong><br>" +
+          futureTypePick;
         loveActionBlock.innerHTML =
           "<strong>今日の恋愛アドバイス</strong><br>" +
           actionPick +
@@ -898,6 +1427,43 @@
         hexIntro.textContent = INTRO_HEX[Math.floor(rand() * INTRO_HEX.length)];
         hexName.textContent = hex.name;
         hexText.textContent = hex.text;
+        hexEasyText.textContent = "やさしい説明：" + hex.love;
+
+        bioIntro.textContent = "生年月日から、今日の心身の波を読みました。性別「" + GENDER_LABEL[gender] + "」の選択も雰囲気づけに反映しています。";
+        var values24h = [];
+        for (var hour = 0; hour < 24; hour++) {
+          var dayOffset = hour / 24;
+          var ph = biorhythmValue(days + dayOffset, 23);
+          var em = biorhythmValue(days + dayOffset, 28);
+          var it = biorhythmValue(days + dayOffset, 33);
+          values24h.push((ph + em + it) / 3);
+        }
+        var valuesMonth = [];
+        for (var day = 0; day < 30; day++) {
+          var ph2 = biorhythmValue(days + day, 23);
+          var em2 = biorhythmValue(days + day, 28);
+          var it2 = biorhythmValue(days + day, 33);
+          valuesMonth.push((ph2 + em2 + it2) / 3);
+        }
+        var nowHourIndex = today.getHours() + today.getMinutes() / 60;
+        drawWaveGraph(bioCanvas24h, values24h, 3, nowHourIndex, "いま");
+        drawWaveGraph(bioCanvasMonth, valuesMonth, 5, 0, "今日");
+        bioNote.textContent = "※上向きの色は活動向き、下向きの色は休息・調整向きです。現在値：身体" + pPct + "%／感情" + ePct + "%／知性" + iPct + "%。";
+
+        var moneyTone = mi >= 3 ? "high" : mi === 2 ? "mid" : "low";
+        var moneyPick = MONEY_MESSAGES[moneyTone][Math.floor(rand() * MONEY_MESSAGES[moneyTone].length)];
+        moneyIntro.textContent = "星座・卦・今日の波を重ねて、金運をひとこと添えます。";
+        moneyText.innerHTML =
+          "<p>" + moneyPick + "</p><p>卦「" + hex.name + "」の気配からは、" +
+          (moneyTone === "high" ? "受け取った豊かさを未来へ配分するほど吉" : moneyTone === "mid" ? "堅実な管理が運を底上げする日" : "守りを固めるほど後半の追い風が強まる日") +
+          "と読めます。</p>";
+        moneyAction.innerHTML =
+          "<strong>今日の金運アクション</strong><br>" + MONEY_ACTIONS[Math.floor(rand() * MONEY_ACTIONS.length)];
+
+        var luckyIndex = Math.floor(rand() * DIRECTIONS.length);
+        var careIndex = (luckyIndex + 3 + Math.floor(rand() * 4)) % DIRECTIONS.length;
+        luckyDirection.innerHTML = "<strong>運勢が上がる方角：</strong>" + DIRECTIONS[luckyIndex] + "。短時間でもその方角へ歩くと、気が巡りやすいでしょう。";
+        careDirection.innerHTML = "<strong>運勢が下がりやすい方角：</strong>" + DIRECTIONS[careIndex] + "。今日は急ぎ足より、慎重な移動を心がけると安心です。";
 
         reframeText.textContent = REFRAMES[Math.floor(rand() * REFRAMES.length)];
 
@@ -912,7 +1478,37 @@
           (loveLow || compositeLow ? " " + CLOSINGS_WHEN_LOW[Math.floor(rand() * CLOSINGS_WHEN_LOW.length)] : "");
         closingWarm.textContent = closing;
 
-        var show = [resultOverall, resultLove, yijingBlock, reframeBlock, affirmBlock];
+        var reportText =
+          sign.ja + "の今日の星座占いは、あなたの内側にある長所が自然に光る日だと告げています。まずは" +
+          overallPick + "という流れを土台に、恋愛・仕事・金運を無理なく整えていくのが吉でしょう。恋愛面では「" +
+          SIT_LABEL[situ] + "」のテーマが強く、" + sitPick + " " + signFlavor +
+          " と読めます。さらに易の卦「" + hex.name + "」は、焦って結果を取りに行くより、呼吸を整えて丁寧に積み重ねるほど縁が育つと教えてくれます。近い将来に現れやすい人物像としては、" +
+          futureTypePick + " と出ていますから、今日の小さな会話や偶然の出会いを軽く流さず、あたたかく受け取ると良いですね。" +
+          "\n\n" +
+          "バイオリズムは、身体" + pPct + "%・感情" + ePct + "%・知性" + iPct + "%。いまの時刻を示すマーク付きの24時間グラフを見ると、今どの波の位置にいるかがひと目でわかります。上向きの時間帯は実行、下向きの時間帯は調整と休息に使い分けるほど、心身の無理が減って成果はむしろ上がっていくでしょう。恋愛運は" +
+          loveScore +
+          "点（" +
+          loveIc +
+          "）、仕事運は" +
+          workScore +
+          "点（" +
+          workIc +
+          "）、金運は" +
+          moneyScore +
+          "点（" +
+          moneyIc +
+          "）という配置です。仕事は優先順位と段取りを整えるほど評価につながる流れ、金運は" +
+          moneyPick +
+          " という示唆が出ています。派手な勝負より、賢い管理と小さな積立の姿勢が、来週以降の安心をしっかり育ててくれます。" +
+          "\n\n" +
+          "方位は、" + DIRECTIONS[luckyIndex] + "が追い風、" + DIRECTIONS[careIndex] +
+          "は慎重運転の方角。吉方位へ短時間でも意識を向けると、気持ちの切り替えが進み、判断も澄みやすくなるでしょう。全体として今日は『無理せず、でも希望は大きく』が合言葉です。すぐに大きな結果が出なくても、あなたの選んだ丁寧な一歩は確実に未来へ届いています。明日は今日より、来週は今週より、少しずつ運の地力が上がる配置です。毎日このメッセージを読み返し、できたことをひとつだけ自分で褒めてください。あなたの運勢は、すでに上向きの物語を始めています。" +
+          "\n\n" +
+          "占いを見に来てくださり、本当にありがとうございます。また明日もお会いしましょう。お待ちしてます。";
+        finalReport.textContent = reportText;
+        dailyKeyword.textContent = "今日の合言葉：" + retentionWord;
+
+        var show = [resultOverall, resultLove, yijingBlock, biorhythmBlock, moneyBlock, directionBlock, reframeBlock, affirmBlock, reportBlock];
         for (var i = 0; i < show.length; i++) show[i].classList.add("visible");
 
         todayNote.textContent =
@@ -923,6 +1519,8 @@
           "月" +
           today.getDate() +
           "日（同じ条件なら、この日は同じ結果になります）";
+
+        recordVisit(sign.ja, SIT_LABEL[situ], retentionWord);
       });
     })();
   </script>
